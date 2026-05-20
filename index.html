@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>自用远程桌面</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="sidebar">
+        <h1>远程桌面</h1>
+        <button id="showHost" class="mode-button active">允许别人控制我</button>
+        <button id="showClient" class="mode-button">我要控制别人</button>
+      </aside>
+
+      <section id="hostPanel" class="panel active">
+        <div class="panel-header">
+          <h2>被控端</h2>
+          <p>在另一台电脑输入这里显示的 IP、端口和密码。</p>
+        </div>
+
+        <form id="hostForm" class="settings-grid">
+          <label>
+            端口
+            <input id="hostPort" type="number" value="7788" min="1024" max="65535">
+          </label>
+          <label>
+            连接密码
+            <input id="hostPassword" type="password" autocomplete="off">
+          </label>
+          <label>
+            帧率
+            <input id="hostFps" type="number" value="8" min="1" max="15">
+          </label>
+          <label>
+            JPEG 质量
+            <input id="hostQuality" type="number" value="60" min="25" max="90">
+          </label>
+          <label class="checkbox-label">
+            <input id="requireApproval" type="checkbox" checked>
+            连接时需要我确认
+          </label>
+          <div class="actions">
+            <button type="submit">启动被控端</button>
+            <button id="stopHost" type="button" class="secondary">停止</button>
+          </div>
+        </form>
+
+        <div class="status-box">
+          <strong>状态</strong>
+          <span id="hostStatus">未启动</span>
+        </div>
+
+        <div class="status-box">
+          <strong>本机地址</strong>
+          <ul id="hostAddresses"></ul>
+        </div>
+      </section>
+
+      <section id="clientPanel" class="panel">
+        <div class="panel-header">
+          <h2>控制端</h2>
+          <p>连接同一局域网内的被控端。</p>
+        </div>
+
+        <form id="clientForm" class="settings-grid compact">
+          <label>
+            被控端 IP
+            <input id="clientHost" type="text" placeholder="例如 192.168.1.20">
+          </label>
+          <label>
+            端口
+            <input id="clientPort" type="number" value="7788" min="1024" max="65535">
+          </label>
+          <label>
+            密码
+            <input id="clientPassword" type="password" autocomplete="off">
+          </label>
+          <div class="actions">
+            <button type="submit">连接</button>
+            <button id="disconnectClient" type="button" class="secondary">断开</button>
+          </div>
+        </form>
+
+        <div class="status-box">
+          <strong>状态</strong>
+          <span id="clientStatus">未连接</span>
+        </div>
+
+        <div class="viewer-wrap">
+          <canvas id="viewer" tabindex="0"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自用远程桌面</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div id="browserWarning" class="browser-warning" hidden>
+      当前是浏览器预览，不能启动远程桌面。请打开打包后的“自用远程桌面”App 使用完整功能。
+    </div>
+    <main class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">闪</span>
+          <div>
+            <h1>闪联</h1>
+            <p>远程桌面</p>
+          </div>
+        </div>
+        <nav class="mode-nav" aria-label="模式">
+          <button id="showHost" class="mode-button active">允许别人控制我</button>
+          <button id="showClient" class="mode-button">我要控制别人</button>
+        </nav>
+      </aside>
+
+      <section id="hostPanel" class="panel active">
+        <div class="panel-header">
+          <div>
+            <h2>被控端</h2>
+            <p>把这台电脑开放给局域网内的控制端。</p>
+          </div>
+          <span class="panel-pill">Host</span>
+        </div>
+
+        <div class="content-grid">
+          <form id="hostForm" class="settings-grid surface">
+            <label>
+              端口
+              <input id="hostPort" type="number" value="7788" min="1024" max="65535">
+            </label>
+            <label>
+              性能预设
+              <select id="qualityPreset">
+                <option value="fast">极速</option>
+                <option value="weak">弱网稳定</option>
+                <option value="balanced">均衡</option>
+                <option value="clear">高清</option>
+                <option value="quality2k" selected>2K 高画质</option>
+                <option value="custom">自定义</option>
+              </select>
+            </label>
+            <label>
+              共享屏幕
+              <select id="hostDisplay">
+                <option value="primary" selected>主屏幕</option>
+              </select>
+            </label>
+            <label>
+              连接密码
+              <span class="password-row">
+                <input id="hostPassword" type="password" autocomplete="off">
+                <button id="toggleHostPassword" type="button" class="secondary compact-button">显示</button>
+                <button id="regenerateHostPassword" type="button" class="secondary compact-button">换新</button>
+              </span>
+            </label>
+            <label>
+              IP 白名单
+              <input id="allowedIps" type="text" placeholder="留空允许全部局域网设备">
+            </label>
+            <label>
+              帧率
+              <input id="hostFps" type="number" value="90" min="1" max="90">
+            </label>
+            <label>
+              画质
+              <select id="hostResolution">
+                <option value="hd1k">1K 高清</option>
+                <option value="hd2k" selected>2K 高清</option>
+                <option value="original">原始分辨率</option>
+              </select>
+            </label>
+            <label class="muted-setting">
+              编码质量
+              <input id="hostQuality" type="number" value="90" min="25" max="95" disabled>
+            </label>
+            <label class="checkbox-label">
+              <input id="lowLatencyMode" type="checkbox">
+              低延迟模式
+            </label>
+            <label class="checkbox-label">
+              <input id="syncClipboardHost" type="checkbox" checked>
+              同步剪贴板
+            </label>
+            <label class="checkbox-label">
+              <input id="fixedPassword" type="checkbox">
+              保存固定密码
+            </label>
+            <label class="checkbox-label">
+              <input id="requireApproval" type="checkbox">
+              连接时需要我确认
+            </label>
+            <div class="actions">
+              <button type="submit">启动被控端</button>
+              <button id="stopHost" type="button" class="secondary">停止</button>
+              <button id="saveHostPrefs" type="button" class="secondary">保存设置</button>
+            </div>
+          </form>
+
+          <div class="status-stack">
+            <div class="status-box">
+              <strong>状态</strong>
+              <span id="hostStatus">未启动</span>
+              <button id="kickClient" type="button" class="secondary status-action">踢出</button>
+            </div>
+
+            <div class="status-box">
+              <strong>本机地址</strong>
+              <ul id="hostAddresses"></ul>
+            </div>
+
+            <div class="status-box">
+              <strong>文件传输</strong>
+              <span id="hostFileStatus">等待连接</span>
+              <button id="hostCancelFile" type="button" class="secondary status-action status-action-left" hidden>取消传输</button>
+              <button id="hostSendFile" type="button" class="secondary status-action">发送文件</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="clientPanel" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>控制端</h2>
+            <p>输入对方地址和密码后开始操作。</p>
+          </div>
+          <span class="panel-pill">Client</span>
+        </div>
+
+        <form id="clientForm" class="settings-grid compact surface">
+          <label>
+            连接历史
+            <select id="connectionHistory">
+              <option value="">暂无历史</option>
+            </select>
+          </label>
+          <label>
+            被控端 IP
+            <input id="clientHost" type="text" placeholder="例如 192.168.1.20">
+          </label>
+          <label>
+            局域网设备
+            <select id="lanHosts">
+              <option value="">未发现设备</option>
+            </select>
+          </label>
+          <label>
+            端口
+            <input id="clientPort" type="number" value="7788" min="1024" max="65535">
+          </label>
+          <label>
+            密码
+            <input id="clientPassword" type="password" autocomplete="off">
+          </label>
+          <label>
+            显示模式
+            <select id="viewerMode">
+              <option value="cover" selected>铺满屏幕</option>
+              <option value="contain">按比例显示</option>
+              <option value="ratio16x9">16:9</option>
+            </select>
+          </label>
+          <label class="checkbox-label">
+            <input id="captureKeyboard" type="checkbox" checked>
+            捕获键盘
+          </label>
+          <label class="checkbox-label">
+            <input id="hideLocalCursor" type="checkbox" checked>
+            隐藏本地鼠标
+          </label>
+          <label class="checkbox-label">
+            <input id="autoReconnect" type="checkbox" checked>
+            自动重连
+          </label>
+          <div class="actions">
+            <button type="submit">连接</button>
+            <button id="disconnectClient" type="button" class="secondary">断开</button>
+            <button id="scanLan" type="button" class="secondary">扫描</button>
+            <button id="diagnoseClient" type="button" class="secondary">诊断</button>
+            <button id="sendAltTab" type="button" class="secondary">Alt+Tab</button>
+            <button id="sendCtrlAltDel" type="button" class="secondary">Ctrl+Alt+Del</button>
+            <button id="sendWin" type="button" class="secondary">Win</button>
+            <button id="sendCopy" type="button" class="secondary">复制</button>
+            <button id="sendPaste" type="button" class="secondary">粘贴</button>
+            <button id="sendScreenshot" type="button" class="secondary">截图</button>
+            <button id="sendLock" type="button" class="secondary">锁屏</button>
+            <button id="sendTaskManager" type="button" class="secondary">任务管理器</button>
+          </div>
+        </form>
+
+        <div class="status-box">
+          <strong>状态</strong>
+          <span id="clientStatus">未连接</span>
+          <small id="connectionStats" class="connection-stats">等待视频流</small>
+          <button id="toggleFullscreen" type="button" class="secondary status-action">全屏</button>
+          <button id="restartVideo" type="button" class="secondary status-action status-action-left">刷新画面</button>
+        </div>
+
+        <div class="status-box file-transfer-box">
+          <strong>文件传输</strong>
+          <span id="clientFileStatus">连接成功后可发送文件</span>
+          <button id="clientCancelFile" type="button" class="secondary status-action status-action-left" hidden>取消传输</button>
+          <button id="clientSendFile" type="button" class="secondary status-action">发送文件</button>
+        </div>
+
+        <div class="viewer-wrap">
+          <span id="remoteCursor" class="remote-cursor" hidden></span>
+          <video id="viewer" tabindex="0" autoplay playsinline></video>
+        </div>
+      </section>
+    </main>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>

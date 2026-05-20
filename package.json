@@ -1,0 +1,52 @@
+{
+  "name": "personal-remote-desktop",
+  "version": "0.1.0",
+  "description": "A small personal LAN remote desktop controller for macOS and Windows.",
+  "main": "src/main/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "check": "node --check src/main/main.js && node --check src/main/preload.js && node --check src/renderer/renderer.js",
+    "pack": "electron-builder --dir",
+    "dist:mac": "electron-builder --mac zip -c.electronDist=node_modules/electron/dist",
+    "dist:mac:dmg": "electron-builder --mac dmg -c.electronDist=node_modules/electron/dist",
+    "dist:win": "electron-builder --win zip --x64 -c.win.signAndEditExecutable=false"
+  },
+  "dependencies": {
+    "@nut-tree-fork/nut-js": "^4.2.0",
+    "screenshot-desktop": "^1.15.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.personal.remote-desktop",
+    "productName": "自用远程桌面",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "identity": null,
+      "category": "public.app-category.utilities"
+    },
+    "win": {
+      "target": [
+        "zip"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
